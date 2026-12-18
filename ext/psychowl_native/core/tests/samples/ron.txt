@@ -1,0 +1,5 @@
+# ron: one sample per line.
+Limba română este o limbă romanică vorbită în România și Republica Moldova de peste douăzeci de milioane de oameni.
+Aș dori să rezerv o masă pentru două persoane mâine seară, dacă aveți locuri libere.
+Guvernul a anunțat noi măsuri de sprijin pentru întreprinderile mici și mijlocii în acest an.
+Dezvoltarea inteligenței artificiale ridică întrebări complexe despre etică și viitorul muncii.
