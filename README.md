@@ -51,6 +51,7 @@ Heads of state make the best test data: they talk a lot and say nothing.
 | tur | Bakan, ekonominin uçuşa geçtiğini söyledi. Kimse paraşüt dağıtmadı. | The minister said the economy has taken off. Nobody handed out parachutes. |
 | nld | De regering is gevallen. Dat is al de derde keer deze maand, en het is pas dinsdag. | The government has fallen. Third time this month, and it's only Tuesday. |
 | pol | Prezydent obiecał, że pociąg przyjedzie punktualnie. Pociąg nie został o tym poinformowany. | The president promised the train will be on time. Nobody told the train. |
+| ron | Ministrul a promis că autostrada va fi gata anul acesta. Asfaltul nu a primit încă invitația. | The minister promised the highway will be finished this year. The asphalt has not received the invitation yet. |
 | ukr | Сова нагадує: урок не пройдено. Вона вже їде до тебе. | The owl reminds you: lesson not done. It is already on its way to you. |
 | ind | Pejabat itu bilang jalan tol akan selesai tahun depan. Dia mengatakan hal yang sama sepuluh tahun lalu. | The official says the toll road is done next year. He said the same ten years ago. |
 | vie | Ông quan chức hứa sẽ sửa đường ngay tuần sau. Tuần sau đó đã kéo dài ba năm. | The official promised to fix the road next week. That week has lasted three years. |
@@ -184,7 +185,7 @@ Languages are added in waves; adding one is a data change, not a code change
 | 1 (0.1) | Arabic, English, French, German, Italian, Japanese, Mandarin, Portuguese, Russian, Spanish |
 | 2 (0.1) | Dutch, Hindi, Indonesian, Korean, Polish, Turkish, Ukrainian, Vietnamese |
 | 3 | Bengali; Gujarati; Kannada; Marathi, Nepali (Devanagari, alongside Hindi); Tamil; Telugu |
-| 4 | the rest of whatlang's 70 |
+| 4 | Romanian (and the rest of whatlang's 70) |
 | 5 | new languages trained from our own corpora |
 
 Script detection covers 25 writing systems already. A text in a script with
