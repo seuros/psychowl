@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require 'bundler/gem_tasks'
-require 'minitest/test_task'
+require 'shellwords'
 
 GEMSPEC = Gem::Specification.load('psychowl.gemspec')
 CARGO_MANIFEST = 'Cargo.toml'
@@ -9,8 +9,16 @@ CARGO_MANIFEST = 'Cargo.toml'
 # extconf.rb lives); the crate itself is in ffi/.
 ENV['RB_SYS_CARGO_MANIFEST_DIR'] ||= File.expand_path('ext/psychowl_native/ffi', __dir__)
 
-Minitest::TestTask.create(:test) do |t|
-  t.test_globs = ['test/**/*_test.rb']
+if Gem.loaded_specs.key?('padded_cell')
+  desc 'Run the suite with padded_cell'
+  task :test do
+    sh 'padded_cell', *ENV.fetch('TEST', '').split(','), *Shellwords.split(ENV.fetch('TESTOPTS', ''))
+  end
+else
+  require 'minitest/test_task'
+  Minitest::TestTask.create(:test) do |t|
+    t.test_globs = ['test/**/*_test.rb']
+  end
 end
 
 begin
@@ -28,8 +36,7 @@ end
 namespace :test do
   desc 'Run the suite on the pure Ruby engine'
   task :ruby do
-    sh({ 'DISABLE_PSYCHOWL_NATIVE' => '1' }, FileUtils::RUBY, '-Ilib', '-Itest', '-e',
-       "Dir['test/**/*_test.rb'].each { |f| require File.expand_path(f) }")
+    sh({ 'DISABLE_PSYCHOWL_NATIVE' => '1' }, 'bundle', 'exec', 'rake', 'test')
   end
 
   desc 'Compile and run the suite on the Rust engine'
@@ -66,26 +73,28 @@ namespace :gem do
   desc 'Build the pure Ruby gem (Windows, JRuby, TruffleRuby, anything unsupported)'
   task ruby: :build
 
-  # A task argument, not PSYCHOWL_PLATFORM: set for the whole rake process, that
-  # would turn the gemspec into a platform gem for compile's bundler/setup too.
-  desc 'Build the precompiled gem for this machine (gem:native[platform] overrides the platform)'
-  task :native, [:platform] => :compile do |_task, args|
-    ruby_abi = RUBY_VERSION[/\A\d+\.\d+/]
-    binary = "psychowl_native.#{RbConfig::CONFIG['DLEXT']}"
-    staged = "lib/psychowl/#{ruby_abi}/#{binary}"
+  desc 'Compile for the running Ruby and stage the binary under its ABI, for gem:native to pack'
+  task stage: :compile do
+    staged = "lib/psychowl/#{RUBY_VERSION[/\A\d+\.\d+/]}"
+    mkdir_p staged
+    cp "lib/psychowl/psychowl_native.#{RbConfig::CONFIG['DLEXT']}", staged
+  end
+
+  # A task argument, not PSYCHOWL_PLATFORM: set for the whole rake process,
+  # that would turn the gemspec into a platform gem for compile's bundler/setup too.
+  desc 'Build the precompiled gem from every staged Ruby ABI (gem:native[platform] overrides the platform)'
+  task :native, [:platform] => :stage do |_task, args|
     local = Gem::Platform.local
     # A darwin version would limit the gem to that one macOS release.
     platform = args[:platform] || (local.os == 'darwin' ? "#{local.cpu}-darwin" : local.to_s)
 
-    mkdir_p File.dirname(staged)
-    cp "lib/psychowl/#{binary}", staged
     mkdir_p 'pkg'
     Bundler.with_unbundled_env do
       sh({ 'PSYCHOWL_PLATFORM' => platform }, 'gem', 'build', 'psychowl.gemspec',
          '--output', "pkg/psychowl-#{GEMSPEC.version}-#{platform}.gem")
     end
   ensure
-    rm_rf File.dirname(staged) if staged
+    rm_rf Dir['lib/psychowl/[0-9]*']
   end
 
   desc 'Push every built gem for this version to RubyGems'

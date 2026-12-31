@@ -39,8 +39,9 @@ Gem::Specification.new do |spec|
   if platform
     spec.platform = Gem::Platform.new(platform)
     spec.files += Dir['lib/psychowl/[0-9]*/psychowl_native.{so,bundle}']
-    # The binary is built for one Ruby ABI; newer Rubies get the pure Ruby gem.
-    spec.required_ruby_version = ['>= 4.0', '< 4.1.dev']
+    # One binary per staged Ruby ABI; other Rubies get the pure Ruby gem.
+    abis = Dir['lib/psychowl/[0-9]*/'].map { Gem::Version.new(File.basename(it)) }.sort
+    spec.required_ruby_version = [">= #{abis.first}", "< #{abis.last.segments.first}.#{abis.last.segments[1] + 1}.dev"]
   else
     spec.required_ruby_version = '>= 4.0'
   end

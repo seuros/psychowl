@@ -32,54 +32,38 @@ jobs:
           path: pkg/*.gem
           if-no-files-found: error
 
+  # One gem per platform holds a binary for each supported Ruby ABI, built in
+  # turn on the same checkout.
   # The extension needs glibc 2.34 (its newest symbol), not trixie's 2.41.
   # Alpine builds the musl gems.
   linux:
     name: ${{ matrix.platform }}
     runs-on: ${{ matrix.runner }}
-    container: ${{ matrix.image }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { platform: x86_64-linux-gnu, runner: ubuntu-latest, image: "ruby:4.0-trixie" }
-          - { platform: aarch64-linux-gnu, runner: ubuntu-26.04-arm, image: "ruby:4.0-trixie" }
-          - { platform: x86_64-linux-musl, runner: ubuntu-latest, image: "ruby:4.0-alpine" }
+          - { platform: x86_64-linux-gnu, runner: ubuntu-latest, os: trixie }
+          - { platform: aarch64-linux-gnu, runner: ubuntu-26.04-arm, os: trixie }
+          - { platform: x86_64-linux-musl, runner: ubuntu-latest, os: alpine }
+          - { platform: aarch64-linux-musl, runner: ubuntu-26.04-arm, os: alpine }
     steps:
       - uses: actions/checkout@v7
-      - uses: seuros/setup-upkg@master
       - name: Build
-        run: sh tools/build_native_gem.sh ${{ matrix.platform }}
-      - name: Installs without Rust and loads the native engine
         run: |
-          mv "$HOME/.cargo" "$HOME/.cargo.off"
-          gem install --local --no-document pkg/psychowl-*-${{ matrix.platform }}.gem
-          cd /tmp && ruby -rpsychowl -e 'abort "native extension not loaded" unless Psychowl.backend == :native'
+          docker run --rm -v "$PWD:/src" -w /src "ruby:4.0-${{ matrix.os }}" sh tools/build_native_gem.sh stage
+          docker run --rm -v "$PWD:/src" -w /src "ruby:4.1-${{ matrix.os }}" sh tools/build_native_gem.sh ${{ matrix.platform }}
+      - name: Installs without Rust and loads the native engine on every Ruby
+        run: |
+          for ruby in 4.0 4.1; do
+            docker run --rm -v "$PWD/pkg:/pkg:ro" "ruby:$ruby-${{ matrix.os }}" sh -ec '
+              gem install --local --no-document /pkg/psychowl-*-${{ matrix.platform }}.gem && cd /tmp &&
+              ruby -rpsychowl -e "abort %q(native extension not loaded) unless Psychowl.backend == :native"'
+          done
       - uses: actions/upload-artifact@v7
         with:
           name: gem-${{ matrix.platform }}
           path: pkg/*-${{ matrix.platform }}.gem
-          if-no-files-found: error
-
-  # GitHub runs JavaScript actions (checkout, upload-artifact) in Alpine
-  # containers on x64 only, so this one builds through docker run; the build
-  # script installs upkg itself.
-  linux-arm64-musl:
-    name: aarch64-linux-musl
-    runs-on: ubuntu-26.04-arm
-    steps:
-      - uses: actions/checkout@v7
-      - name: Build
-        run: docker run --rm -v "$PWD:/src" -w /src ruby:4.0-alpine tools/build_native_gem.sh aarch64-linux-musl
-      - name: Installs without Rust and loads the native engine
-        run: |
-          docker run --rm -v "$PWD/pkg:/pkg:ro" ruby:4.0-alpine sh -c '
-            gem install --local --no-document /pkg/psychowl-*-aarch64-linux-musl.gem && cd /tmp &&
-            ruby -rpsychowl -e "abort %q(native extension not loaded) unless Psychowl.backend == :native"'
-      - uses: actions/upload-artifact@v7
-        with:
-          name: gem-aarch64-linux-musl
-          path: pkg/*-aarch64-linux-musl.gem
           if-no-files-found: error
 
   macos:
@@ -100,8 +84,23 @@ jobs:
           ruby-version: "4.0"
           bundler-cache: true
       - uses: dtolnay/rust-toolchain@1.99
+      - run: bundle exec rake gem:stage
+      # Locked for 4.0: its platform gems may have no 4.1 build.
+      - run: rm Gemfile.lock
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.1"
+          bundler-cache: true
       - run: bundle exec rake "gem:native[${{ matrix.platform }}]"
-      - name: Installs without a compiler and loads the native engine
+      - name: Installs without a compiler and loads the native engine on 4.1
+        run: |
+          export GEM_HOME="$(mktemp -d)" GEM_PATH=
+          PATH="$(dirname "$(which ruby)"):/usr/bin:/bin" gem install --local --no-document pkg/psychowl-*-${{ matrix.platform }}.gem
+          cd /tmp && ruby -rpsychowl -e 'abort "native extension not loaded" unless Psychowl.backend == :native'
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+      - name: Installs without a compiler and loads the native engine on 4.0
         run: |
           export GEM_HOME="$(mktemp -d)" GEM_PATH=
           PATH="$(dirname "$(which ruby)"):/usr/bin:/bin" gem install --local --no-document pkg/psychowl-*-${{ matrix.platform }}.gem
@@ -112,6 +111,7 @@ jobs:
           path: pkg/*-${{ matrix.platform }}.gem
           if-no-files-found: error
 
+  # Ruby 4.0 only: the VM builds with the ruby40 package.
   freebsd:
     name: FreeBSD 15.1
     runs-on: ubuntu-latest
@@ -148,7 +148,7 @@ jobs:
           if-no-files-found: error
 
   attach:
-    needs: [ruby, linux, linux-arm64-musl, macos, freebsd]
+    needs: [ruby, linux, macos, freebsd]
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
     steps:

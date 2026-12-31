@@ -50,6 +50,9 @@ jobs:
           - { ruby: "4.0", engine: native, os: ubuntu-latest }
           - { ruby: "4.0", engine: native, os: macos-latest }
           - { ruby: "4.0", engine: ruby, os: ubuntu-latest }
+          - { ruby: "4.1", engine: native, os: ubuntu-latest }
+          - { ruby: "4.1", engine: native, os: macos-latest }
+          - { ruby: "4.1", engine: ruby, os: ubuntu-latest }
           - { ruby: jruby, engine: ruby, os: ubuntu-latest }
           - { ruby: truffleruby, engine: ruby, os: ubuntu-latest }
     env:

@@ -198,6 +198,7 @@ dependencies = [
  "magnus",
  "psychowl",
  "rayon",
+ "rb-sys",
 ]
 
 [[package]]

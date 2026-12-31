@@ -18,3 +18,4 @@ workspace = true
 psychowl.workspace = true
 magnus.workspace = true
 rayon.workspace = true
+rb-sys.workspace = true
