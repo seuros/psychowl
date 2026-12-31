@@ -1,6 +1,6 @@
 [package]
 name = "psychowl"
-version = "0.1.0"
+version = "0.2.0"
 description = "Natural language and script detection. It knows what language you speak."
 keywords = ["language", "detection", "nlp", "i18n", "text"]
 categories = ["text-processing", "internationalization"]

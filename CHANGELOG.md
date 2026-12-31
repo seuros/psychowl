@@ -1,8 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (2026-12-31)
 
-Wave 3: Bengali, Marathi, Nepali and Tamil.
+Eight new languages, 26 in total. Wave 3: Bengali, Gujarati, Kannada, Marathi,
+Nepali, Tamil and Telugu. Wave 4 starts with Romanian.
+
+- Precompiled gems now hold a binary for both Ruby 4.0 and 4.1, except on
+  FreeBSD, where the gem is still 4.0 only.
 
 - Bengali script text is now detected as Bengali instead of having a script
   but no language.
@@ -14,6 +18,10 @@ Wave 3: Bengali, Marathi, Nepali and Tamil.
 - Tamil is the only language written in the Tamil script, so Tamil text is
   detected at full confidence. It maps to PostgreSQL's `tamil` text search
   configuration.
+- Gujarati, Kannada and Telugu text is now detected as those languages instead
+  of having a script but no language.
+- Romanian is scored among the Latin-script languages and maps to PostgreSQL's
+  `romanian` text search configuration.
 
 ## 0.1.0 (2026-10-08)
 

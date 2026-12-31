@@ -184,8 +184,8 @@ Languages are added in waves; adding one is a data change, not a code change
 |---|---|
 | 1 (0.1) | Arabic, English, French, German, Italian, Japanese, Mandarin, Portuguese, Russian, Spanish |
 | 2 (0.1) | Dutch, Hindi, Indonesian, Korean, Polish, Turkish, Ukrainian, Vietnamese |
-| 3 | Bengali; Gujarati; Kannada; Marathi, Nepali (Devanagari, alongside Hindi); Tamil; Telugu |
-| 4 | Romanian (and the rest of whatlang's 70) |
+| 3 (0.2) | Bengali; Gujarati; Kannada; Marathi, Nepali (Devanagari, alongside Hindi); Tamil; Telugu |
+| 4 | Romanian (0.2; and the rest of whatlang's 70) |
 | 5 | new languages trained from our own corpora |
 
 Script detection covers 25 writing systems already. A text in a script with

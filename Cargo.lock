@@ -185,7 +185,7 @@ dependencies = [
 
 [[package]]
 name = "psychowl"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "rustc-hash",
  "thiserror",
@@ -193,7 +193,7 @@ dependencies = [
 
 [[package]]
 name = "psychowl_native"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "magnus",
  "psychowl",
