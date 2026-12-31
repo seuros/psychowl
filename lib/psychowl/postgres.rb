@@ -18,6 +18,7 @@ module Psychowl
       'nep' => 'nepali',
       'nld' => 'dutch',
       'por' => 'portuguese',
+      'ron' => 'romanian',
       'rus' => 'russian',
       'spa' => 'spanish',
       'tam' => 'tamil',
